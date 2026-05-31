@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlixLove - Happy Birthday Canim</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        .movie-card {
+            transition: all 0.3s ease;
+        }
+        .movie-card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        .hero-gradient {
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.2) 100%);
+        }
+        .nav-scrolled {
+            background-color: rgba(0,0,0,0.92);
+            backdrop-filter: blur(10px);
+        }
+        .birthday-glow {
+            text-shadow: 0 0 18px rgba(229, 9, 20, 0.65), 0 0 42px rgba(255, 68, 102, 0.25);
+        }
+        .profile-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #111 42%, #000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        .profile-screen.hidden-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .profile-card {
+            transition: transform 0.25s ease, color 0.25s ease;
+        }
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            border: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 58px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+            transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .profile-card.clickable:hover {
+            transform: translateY(-6px);
+            color: white;
+        }
+        .profile-card.clickable:hover .profile-avatar {
+            border-color: white;
+            transform: scale(1.04);
+            box-shadow: 0 0 34px rgba(229, 9, 20, 0.5);
+        }
+        .profile-card.locked {
+            cursor: not-allowed;
+            opacity: 0.45;
+            filter: grayscale(0.25);
+        }
+        .birthday-badge {
+            background: rgba(229, 9, 20, 0.16);
+            border: 1px solid rgba(229, 9, 20, 0.7);
+            box-shadow: 0 0 22px rgba(229, 9, 20, 0.25);
+        }
+        .gift-ribbon {
+            position: relative;
+            overflow: hidden;
+        }
+        .gift-ribbon::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 0%, transparent 42%, rgba(255,255,255,0.12) 50%, transparent 58%, transparent 100%);
+            transform: translateX(-100%);
+            animation: shine 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes shine {
+            0%, 35% { transform: translateX(-120%); }
+            70%, 100% { transform: translateX(120%); }
+        }
+        .tiny-heart {
+            animation: floatHeart 3.2s ease-in-out infinite;
+        }
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0); opacity: 0.7; }
+            50% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .confetti-canvas.active {
+            opacity: 1;
+        }
+        .confetti-rain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 10001;
+        }
+        .confetti-piece-dom {
+            position: absolute;
+            top: -24px;
+            width: 10px;
+            height: 16px;
+            border-radius: 2px;
+            opacity: 0.95;
+            animation-name: birthdayFall;
+            animation-timing-function: cubic-bezier(.18,.72,.34,1);
+            animation-fill-mode: forwards;
+        }
+        @keyframes birthdayFall {
+            0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 1; }
+            75% { opacity: 1; }
+            100% { transform: translate3d(var(--drift), 115vh, 0) rotate(var(--spin)); opacity: 0; }
+        }
+        .profile-screen.celebrating .profile-card:not(.clickable) {
+            opacity: 0.22;
+        }
+        .profile-screen.celebrating .profile-card.clickable .profile-avatar {
+            border-color: white;
+            transform: scale(1.08);
+            box-shadow: 0 0 42px rgba(229, 9, 20, 0.75), 0 0 80px rgba(255, 255, 255, 0.18);
+        }
+        .birthday-poster {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 0.25rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.28), transparent 24%), linear-gradient(135deg, #7f0010, #e50914 48%, #1a0004);
+            box-shadow: inset 0 -45px 70px rgba(0,0,0,.55);
+        }
+        .birthday-poster::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,.22) 1px, transparent 1px);
+            background-size: 18px 18px;
+            opacity: .42;
+        }
+        .birthday-poster::after {
+            content: attr(data-icon);
+            position: relative;
+            z-index: 1;
+            font-size: clamp(2.5rem, 7vw, 4.4rem);
+            filter: drop-shadow(0 12px 20px rgba(0,0,0,.55));
+        }
+        .poster-cake { background: radial-gradient(circle at 26% 18%, rgba(255,255,255,.3), transparent 24%), linear-gradient(135deg, #3b0208, #e50914 45%, #ff8fab); }
+        .poster-balloons { background: radial-gradient(circle at 72% 18%, rgba(255,255,255,.24), transparent 22%), linear-gradient(135deg, #06111f, #9b111e 48%, #f5c542); }
+        .poster-gift { background: radial-gradient(circle at 30% 16%, rgba(255,255,255,.28), transparent 24%), linear-gradient(135deg, #111, #b20710 47%, #ffffff); }
+        .poster-candle { background: radial-gradient(circle at 52% 16%, rgba(255,215,80,.35), transparent 28%), linear-gradient(135deg, #120006, #70111d 48%, #f5c542); }
+        .poster-heart { background: radial-gradient(circle at 25% 18%, rgba(255,255,255,.25), transparent 24%), linear-gradient(135deg, #21020c, #c9184a 48%, #ffb3c7); }
+        .poster-party { background: radial-gradient(circle at 76% 18%, rgba(255,255,255,.28), transparent 24%), linear-gradient(135deg, #000, #e50914 48%, #4c1d95); }
+        .poster-rose { background: radial-gradient(circle at 30% 18%, rgba(255,255,255,.26), transparent 22%), linear-gradient(135deg, #1a0508, #9f1239 48%, #fecdd3); }
+        .poster-date { background: radial-gradient(circle at 72% 20%, rgba(255,255,255,.24), transparent 22%), linear-gradient(135deg, #09090b, #7f1d1d 48%, #f97316); }
+        .poster-stars { background: radial-gradient(circle at 50% 18%, rgba(255,255,255,.3), transparent 24%), linear-gradient(135deg, #020617, #991b1b 48%, #facc15); }
+        .poster-premiere { background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.24), transparent 25%), linear-gradient(135deg, #030712, #b91c1c 44%, #111827); }
+        .poster-kiss { background: radial-gradient(circle at 72% 18%, rgba(255,255,255,.27), transparent 22%), linear-gradient(135deg, #330014, #be123c 48%, #fb7185); }
+        .poster-firework { background: radial-gradient(circle at 40% 18%, rgba(255,255,255,.28), transparent 24%), linear-gradient(135deg, #050505, #7f1d1d 45%, #fbbf24); }
+        .movie-card h3 {
+            min-height: 1.75rem;
+        }
+        @media (max-width: 640px) {
+            .profile-avatar {
+                width: 118px;
+                height: 118px;
+                font-size: 44px;
+            }
+        }
+
+        .video-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(8px);
+        }
+        .video-modal.active {
+            display: flex;
+        }
+        .video-frame {
+            width: min(960px, 100%);
+            background: #050505;
+            border: 1px solid rgba(229, 9, 20, 0.55);
+            border-radius: 18px;
+            box-shadow: 0 25px 90px rgba(229, 9, 20, 0.26), 0 0 0 1px rgba(255,255,255,0.06) inset;
+            overflow: hidden;
+            transform: scale(0.96);
+            animation: premiereZoom 260ms ease forwards;
+        }
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: linear-gradient(90deg, rgba(229,9,20,0.24), rgba(0,0,0,0.4));
+        }
+        .video-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 22px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+        .video-close:hover {
+            background: rgba(229,9,20,0.85);
+            transform: scale(1.06);
+        }
+        .birthday-video {
+            display: block;
+            width: 100%;
+            max-height: 72vh;
+            background: black;
+        }
+        @keyframes premiereZoom {
+            to { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-black text-white overflow-hidden">
+    <!-- Netflix Profile Selection -->
+    <div id="profileScreen" class="profile-screen">
+        <div class="w-full max-w-4xl text-center">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo" class="h-8 md:h-10 mx-auto mb-14">
+            <h1 class="text-3xl md:text-5xl font-light mb-10 text-gray-100">Wer schaut gerade?</h1>
+            <div class="flex justify-center gap-8 md:gap-14 flex-wrap">
+                <button id="ilaydaProfile" class="profile-card clickable text-gray-400" aria-label="Profil Ilayda öffnen">
+                    <div class="profile-avatar bg-gradient-to-br from-red-700 via-red-600 to-pink-700 mx-auto">I</div>
+                    <p class="mt-4 text-xl md:text-2xl">Ilayda</p>
+                </button>
+                <button id="sufyanProfile" class="profile-card locked text-gray-500" aria-label="Profil Sufyan gesperrt" title="Dieses Profil ist heute gesperrt">
+                    <div class="profile-avatar bg-gradient-to-br from-gray-700 via-gray-800 to-neutral-950 mx-auto">S</div>
+                    <p class="mt-4 text-xl md:text-2xl">Sufyan</p>
+                    <p class="mt-2 text-xs text-red-500 opacity-90">Heute nicht verfügbar</p>
+                </button>
+            </div>
+            <p class="mt-12 text-gray-500 text-sm md:text-base">Nur ein Profil hat heute Zugriff auf die Geburtstags-Premiere.</p>
+        </div>
+    </div>
+
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    <div id="confettiRain" class="confetti-rain" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo" class="h-8">
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="hover:text-gray-300">Start</a>
+                <a href="./birthday-special/index.html" class="hover:text-gray-300">Geburtstags-Special</a>
+                <a href="#" class="hover:text-gray-300">Filme</a>
+                <a href="#" class="hover:text-gray-300">Neu & Beliebt</a>
+                <a href="#" class="hover:text-gray-300">Meine Liste</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <i data-feather="search" class="cursor-pointer"></i>
+                <a href="./birthday-special/index.html" class="md:hidden bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-bold tracking-wide">Special</a>
+                <a href="./birthday-special/index.html" class="hidden md:inline-flex" aria-label="Geburtstags-Special öffnen"><i data-feather="gift" class="cursor-pointer text-red-500"></i></a>
+                <div class="w-8 h-8 bg-red-600 rounded flex items-center justify-center font-bold text-sm">I</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center">
+        <div class="absolute inset-0 hero-gradient z-10"></div>
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=80" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-80">
+        <div class="absolute inset-0 z-10 bg-[radial-gradient(circle_at_25%_35%,rgba(229,9,20,0.28),transparent_32%),radial-gradient(circle_at_78%_22%,rgba(255,255,255,0.08),transparent_28%)]"></div>
+        <div class="container mx-auto px-6 relative z-20" data-aos="fade-up">
+            <div class="inline-flex items-center gap-2 birthday-badge rounded-full px-4 py-2 mb-5 text-sm uppercase tracking-[0.25em] text-red-100">
+                <span class="tiny-heart">♥</span>
+                Birthday Original
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-3 birthday-glow">Happy Birthday Canim</h1>
+            <h2 class="text-5xl md:text-7xl font-bold mb-4">ILAYDA</h2>
+            <p class="text-xl md:text-2xl max-w-2xl mb-6">Eine zeitlose Liebesgeschichte, die mein Herz für immer erobert hat. Heute läuft nur eine Premiere: Du.</p>
+            <div class="flex flex-wrap gap-4">
+                <button id="playBirthdayVideo" class="bg-white text-black px-6 py-2 rounded flex items-center hover:bg-opacity-80 transition font-semibold">
+                    <i data-feather="play" class="mr-2"></i> Play
+                </button>
+                <button class="bg-gray-600 bg-opacity-70 px-6 py-2 rounded flex items-center hover:bg-opacity-50 transition">
+                    <i data-feather="info" class="mr-2"></i> Mehr Info
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Movie Rows -->
+    <div class="container mx-auto px-6 py-12 space-y-12">
+        <!-- First Row - Birthday Special -->
+        <section data-aos="fade-up">
+            <h2 class="text-xl md:text-2xl font-bold mb-4">Heute neu für Ilayda</h2>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-cake" data-icon="🎂"></div>
+                    <h3 class="mt-2 text-center">Dein Tag</h3>
+                </div>
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-balloons" data-icon="🎈"></div>
+                    <h3 class="mt-2 text-center">Birthday Queen</h3>
+                </div>
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-gift" data-icon="🎁"></div>
+                    <h3 class="mt-2 text-center">Canim Special</h3>
+                </div>
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-candle" data-icon="🕯️"></div>
+                    <h3 class="mt-2 text-center">Wünsch dir was</h3>
+                </div>
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-party" data-icon="🥳"></div>
+                    <h3 class="mt-2 text-center">Cake & Candles</h3>
+                </div>
+                <div class="movie-card gift-ribbon">
+                    <div class="birthday-poster poster-gift" data-icon="💝"></div>
+                    <h3 class="mt-2 text-center">Geschenk für dich</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Second Row - "I LOVE" -->
+        <section data-aos="fade-up">
+            <h2 class="text-xl md:text-2xl font-bold mb-4">Love & Birthday Collection</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="movie-card">
+                    <div class="birthday-poster poster-rose" data-icon="🌹"></div>
+                    <h3 class="mt-2 text-center">La La Love</h3>
+                </div>
+                <div class="movie-card">
+                    <div class="birthday-poster poster-heart" data-icon="❤️"></div>
+                    <h3 class="mt-2 text-center">Herzklopfen</h3>
+                </div>
+                <div class="movie-card">
+                    <div class="birthday-poster poster-date" data-icon="🍿"></div>
+                    <h3 class="mt-2 text-center">Für immer Du</h3>
+                </div>
+                <div class="movie-card">
+                    <div class="birthday-poster poster-premiere" data-icon="🎬"></div>
+                    <h3 class="mt-2 text-center">Unser Film</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Third Row - "YOU" -->
+        <section data-aos="fade-up">
+            <h2 class="text-xl md:text-2xl font-bold mb-4">Nur für dich freigeschaltet</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="movie-card">
+                    <div class="birthday-poster poster-stars" data-icon="✨"></div>
+                    <h3 class="mt-2 text-center">Happy You</h3>
+                </div>
+                <div class="movie-card">
+                    <div class="birthday-poster poster-kiss" data-icon="💋"></div>
+                    <h3 class="mt-2 text-center">Only You</h3>
+                </div>
+                <div class="movie-card">
+                    <div class="birthday-poster poster-firework" data-icon="🎆"></div>
+                    <h3 class="mt-2 text-center">Up in Love</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Birthday Message Row -->
+        <section data-aos="fade-up" class="rounded-xl border border-red-900/60 bg-gradient-to-r from-red-950/35 via-black to-red-950/25 p-6 md:p-8 text-center">
+            <p class="text-red-500 uppercase tracking-[0.3em] text-sm mb-3">Special Message</p>
+            <div class="flex flex-wrap justify-center gap-2 text-2xl md:text-4xl font-bold">
+                <span class="text-red-600">I</span>
+                <span class="text-pink-500">L</span>
+                <span class="text-purple-500">A</span>
+                <span class="text-blue-500">Y</span>
+                <span class="text-green-500">D</span>
+                <span class="text-yellow-500">A</span>
+                <span class="text-red-600 ml-4">I</span>
+                <span class="text-pink-500">LOVE</span>
+                <span class="text-purple-500">YOU</span>
+            </div>
+            <p class="mt-5 text-gray-300 max-w-2xl mx-auto">Diese Seite ist wie eine kleine Netflix-Premiere, nur dass du die Hauptrolle spielst.</p>
+        </section>
+    </div>
+
+
+
+    <!-- Birthday Video Modal -->
+    <div id="videoModal" class="video-modal" aria-hidden="true">
+        <div class="video-frame" role="dialog" aria-modal="true" aria-label="Geburtstagsvideo">
+            <div class="video-header">
+                <div>
+                    <p class="text-red-500 uppercase tracking-[0.25em] text-xs">Now Playing</p>
+                    <h3 class="text-lg md:text-xl font-bold">Ilaydas Birthday Premiere</h3>
+                </div>
+                <button id="closeBirthdayVideo" class="video-close" aria-label="Video schließen">×</button>
+            </div>
+            <video id="birthdayVideo" class="birthday-video" src="./Final.mp4" controls playsinline preload="metadata"></video>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-gray-400 mb-4">Unternehmen</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Über uns</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Jobs</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Kontakt</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-gray-400 mb-4">Hilfe</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Account</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Abos</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-gray-400 mb-4">Legal</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Privatsphäre</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Bedingungen</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Cookies</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-gray-400 mb-4">Folge Mir</h3>
+                    <div class="flex space-x-4">
+                        <i data-feather="instagram" class="text-gray-400 hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-400">
+                <p>© 2026 FlixLove. Eine private Geburtstags-Premiere für Ilayda.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const profileScreen = document.getElementById('profileScreen');
+        const ilaydaProfile = document.getElementById('ilaydaProfile');
+        const sufyanProfile = document.getElementById('sufyanProfile');
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiRain = document.getElementById('confettiRain');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimation;
+        let profileIsOpening = false;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function createConfetti() {
+            const colors = ['#e50914', '#ffffff', '#f5c542', '#ff4f8b', '#b91c1c', '#ffb3c7'];
+            confettiPieces = Array.from({ length: 180 }, () => ({
+                x: Math.random() * confettiCanvas.width,
+                y: -20 - Math.random() * confettiCanvas.height * 0.7,
+                size: 5 + Math.random() * 8,
+                speed: 2.5 + Math.random() * 5.5,
+                drift: -1.2 + Math.random() * 2.4,
+                rotation: Math.random() * Math.PI,
+                rotationSpeed: -0.12 + Math.random() * 0.24,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+        }
+
+        function drawConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiPieces.forEach(piece => {
+                piece.y += piece.speed;
+                piece.x += piece.drift;
+                piece.rotation += piece.rotationSpeed;
+
+                confettiCtx.save();
+                confettiCtx.translate(piece.x, piece.y);
+                confettiCtx.rotate(piece.rotation);
+                confettiCtx.fillStyle = piece.color;
+                confettiCtx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 0.55);
+                confettiCtx.restore();
+
+                if (piece.y > confettiCanvas.height + 30) {
+                    piece.y = -20;
+                    piece.x = Math.random() * confettiCanvas.width;
+                }
+            });
+            confettiAnimation = requestAnimationFrame(drawConfetti);
+        }
+
+        function launchDomConfetti() {
+            const colors = ['#e50914', '#ffffff', '#f5c542', '#ff4f8b', '#b91c1c', '#ffb3c7'];
+            confettiRain.innerHTML = '';
+            for (let i = 0; i < 150; i++) {
+                const piece = document.createElement('span');
+                piece.className = 'confetti-piece-dom';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (1.4 + Math.random() * 1.5) + 's';
+                piece.style.animationDelay = (Math.random() * 0.55) + 's';
+                piece.style.setProperty('--drift', (-120 + Math.random() * 240) + 'px');
+                piece.style.setProperty('--spin', (360 + Math.random() * 900) + 'deg');
+                confettiRain.appendChild(piece);
+            }
+        }
+
+        function startBirthdayConfetti() {
+            resizeConfettiCanvas();
+            createConfetti();
+            launchDomConfetti();
+            confettiCanvas.classList.add('active');
+            drawConfetti();
+        }
+
+        function stopBirthdayConfetti() {
+            confettiCanvas.classList.remove('active');
+            cancelAnimationFrame(confettiAnimation);
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiRain.innerHTML = '';
+        }
+
+        function openIlaydaProfile() {
+            if (profileIsOpening) return;
+            profileIsOpening = true;
+            profileScreen.classList.add('celebrating');
+            startBirthdayConfetti();
+
+            setTimeout(() => {
+                profileScreen.classList.add('hidden-screen');
+                document.body.classList.remove('overflow-hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1900);
+
+            setTimeout(stopBirthdayConfetti, 3200);
+        }
+
+        window.addEventListener('resize', resizeConfettiCanvas);
+        ilaydaProfile.addEventListener('click', openIlaydaProfile);
+        sufyanProfile.addEventListener('click', () => {
+            sufyanProfile.animate([
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-8px)' },
+                { transform: 'translateX(8px)' },
+                { transform: 'translateX(0)' }
+            ], { duration: 260, iterations: 1 });
+        });
+
+
+        const playBirthdayVideo = document.getElementById('playBirthdayVideo');
+        const videoModal = document.getElementById('videoModal');
+        const birthdayVideo = document.getElementById('birthdayVideo');
+        const closeBirthdayVideo = document.getElementById('closeBirthdayVideo');
+
+        function openBirthdayVideo() {
+            videoModal.classList.add('active');
+            videoModal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+            birthdayVideo.currentTime = 0;
+            birthdayVideo.play().catch(() => {
+                // Falls der Browser Autoplay blockiert, kann Ilayda einfach nochmal auf Play im Videoplayer drücken.
+            });
+        }
+
+        function closeVideoModal() {
+            birthdayVideo.pause();
+            videoModal.classList.remove('active');
+            videoModal.setAttribute('aria-hidden', 'true');
+            if (profileScreen.classList.contains('hidden-screen')) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        playBirthdayVideo.addEventListener('click', openBirthdayVideo);
+        closeBirthdayVideo.addEventListener('click', closeVideoModal);
+        videoModal.addEventListener('click', (event) => {
+            if (event.target === videoModal) closeVideoModal();
+        });
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && videoModal.classList.contains('active')) closeVideoModal();
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) {
+                document.getElementById('navbar').classList.add('nav-scrolled');
+            } else {
+                document.getElementById('navbar').classList.remove('nav-scrolled');
+            }
+        });
+
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>
